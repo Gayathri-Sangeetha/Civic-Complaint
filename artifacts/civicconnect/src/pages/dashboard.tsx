@@ -1,0 +1,264 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { PlusCircle, Loader2, FileText, MapPin, Tag } from "lucide-react";
+import { format } from "date-fns";
+
+import { 
+  useCreateComplaint, 
+  useListMyComplaints, 
+  getListMyComplaintsQueryKey,
+  ComplaintStatus
+} from "@workspace/api-client-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+
+const complaintSchema = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters"),
+  category: z.string().min(2, "Please select a category"),
+  location: z.string().min(2, "Location must be at least 2 characters"),
+  description: z.string().min(10, "Description must be at least 10 characters"),
+});
+
+type ComplaintFormValues = z.infer<typeof complaintSchema>;
+
+const STATUS_COLORS: Record<string, string> = {
+  [ComplaintStatus.Submitted]: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 hover:bg-blue-100",
+  [ComplaintStatus.In_Progress]: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 hover:bg-amber-100",
+  [ComplaintStatus.Resolved]: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 hover:bg-emerald-100",
+  [ComplaintStatus.Rejected]: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-100",
+};
+
+export default function Dashboard() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: complaints, isLoading } = useListMyComplaints({
+    query: {
+      queryKey: getListMyComplaintsQueryKey(),
+      enabled: true,
+    }
+  });
+
+  const form = useForm<ComplaintFormValues>({
+    resolver: zodResolver(complaintSchema),
+    defaultValues: {
+      title: "",
+      category: "",
+      location: "",
+      description: "",
+    },
+  });
+
+  const createMutation = useCreateComplaint({
+    mutation: {
+      onSuccess: () => {
+        toast({
+          title: "Complaint submitted",
+          description: "Your report has been sent to the city.",
+        });
+        queryClient.invalidateQueries({ queryKey: getListMyComplaintsQueryKey() });
+        setIsDialogOpen(false);
+        form.reset();
+      },
+      onError: (error: any) => {
+        toast({
+          title: "Submission failed",
+          description: error.message || "Failed to submit your complaint. Please try again.",
+          variant: "destructive",
+        });
+      },
+    },
+  });
+
+  const onSubmit = (data: ComplaintFormValues) => {
+    createMutation.mutate({ data });
+  };
+
+  return (
+    <div className="container mx-auto p-4 py-8 max-w-5xl">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">My Complaints</h1>
+          <p className="text-muted-foreground mt-1">Track the status of issues you've reported</p>
+        </div>
+        
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <PlusCircle className="h-4 w-4" />
+              Report New Issue
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle>Report a Civic Issue</DialogTitle>
+              <DialogDescription>
+                Provide details about the problem to help city staff resolve it quickly.
+              </DialogDescription>
+            </DialogHeader>
+            
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Short Title</FormLabel>
+                      <FormControl>
+                        <Input placeholder="E.g., Large pothole on Main St" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Roads & Streets">Roads & Streets</SelectItem>
+                            <SelectItem value="Lighting">Lighting</SelectItem>
+                            <SelectItem value="Parks & Trees">Parks & Trees</SelectItem>
+                            <SelectItem value="Garbage & Recycling">Garbage & Recycling</SelectItem>
+                            <SelectItem value="Water & Sewer">Water & Sewer</SelectItem>
+                            <SelectItem value="Other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="location"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Location</FormLabel>
+                        <FormControl>
+                          <Input placeholder="123 Oak Ave intersection" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Detailed Description</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Describe the issue in detail. The more context you provide, the easier it is for staff to locate and fix." 
+                          className="min-h-[100px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <div className="flex justify-end pt-4">
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="mr-2">
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={createMutation.isPending}>
+                    {createMutation.isPending ? "Submitting..." : "Submit Report"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : !complaints || complaints.length === 0 ? (
+        <Card className="bg-muted/30 border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mb-4">
+              <FileText className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">No complaints yet</h3>
+            <p className="text-muted-foreground max-w-md mb-6">
+              You haven't reported any issues. When you spot a problem in the city, report it here so we can get it fixed!
+            </p>
+            <Button onClick={() => setIsDialogOpen(true)}>Report your first issue</Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {complaints.map((complaint) => (
+            <Card key={complaint.id} className="overflow-hidden flex flex-col transition-all hover:shadow-md">
+              <CardHeader className="pb-3 border-b bg-muted/10">
+                <div className="flex justify-between items-start gap-2">
+                  <Badge variant="secondary" className={STATUS_COLORS[complaint.status] || ""}>
+                    {complaint.status.replace("_", " ")}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">
+                    {format(new Date(complaint.createdAt), "MMM d, yyyy")}
+                  </span>
+                </div>
+                <CardTitle className="text-lg mt-2 line-clamp-1" title={complaint.title}>
+                  {complaint.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-4 flex-1">
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-start gap-2 text-muted-foreground">
+                    <Tag className="h-4 w-4 mt-0.5 shrink-0" />
+                    <span>{complaint.category}</span>
+                  </div>
+                  <div className="flex items-start gap-2 text-muted-foreground">
+                    <MapPin className="h-4 w-4 mt-0.5 shrink-0" />
+                    <span className="line-clamp-2">{complaint.location}</span>
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-dashed">
+                    <p className="line-clamp-3 text-foreground/80">{complaint.description}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

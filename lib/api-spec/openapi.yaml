@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CivicConnect API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: User signup and login operations
+  - name: complaints
+    description: Complaint creation and tracking operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,148 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /auth/signup:
+    post:
+      operationId: signup
+      tags: [auth]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in to an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out current user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current logged-in user
+      responses:
+        "200":
+          description: Current user session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUserResponse"
+  /complaints:
+    post:
+      operationId: createComplaint
+      tags: [complaints]
+      summary: Create a complaint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateComplaintRequest"
+      responses:
+        "201":
+          description: Complaint created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+  /complaints/mine:
+    get:
+      operationId: listMyComplaints
+      tags: [complaints]
+      summary: View complaints created by current user
+      responses:
+        "200":
+          description: My complaints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Complaint"
+  /admin/complaints:
+    get:
+      operationId: listAllComplaints
+      tags: [complaints]
+      summary: Admin view of all complaints
+      responses:
+        "200":
+          description: All complaints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Complaint"
+  /admin/complaints/{id}/status:
+    patch:
+      operationId: updateComplaintStatus
+      tags: [complaints]
+      summary: Admin update complaint status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateComplaintStatusRequest"
+      responses:
+        "200":
+          description: Complaint status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+  /complaints/summary:
+    get:
+      operationId: getComplaintSummary
+      tags: [complaints]
+      summary: Read simple complaint totals by status
+      responses:
+        "200":
+          description: Complaint summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplaintSummary"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +179,130 @@ components:
           type: string
       required:
         - status
-
+    UserRole:
+      type: string
+      enum: [user, admin]
+    ComplaintStatus:
+      type: string
+      enum: [Submitted, In Progress, Resolved, Rejected]
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: "#/components/schemas/UserRole"
+      required: [id, name, email, role]
+    SignupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        role:
+          $ref: "#/components/schemas/UserRole"
+      required: [name, email, password]
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+      required: [email, password]
+    AuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required: [message, user]
+    CurrentUserResponse:
+      type: object
+      properties:
+        user:
+          anyOf:
+            - $ref: "#/components/schemas/User"
+            - type: "null"
+      required: [user]
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+    CreateComplaintRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+        category:
+          type: string
+          minLength: 2
+        location:
+          type: string
+          minLength: 2
+        description:
+          type: string
+          minLength: 10
+      required: [title, category, location, description]
+    UpdateComplaintStatusRequest:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/ComplaintStatus"
+      required: [status]
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        location:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: "#/components/schemas/ComplaintStatus"
+        userId:
+          type: string
+        userName:
+          type: string
+        userEmail:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, title, category, location, description, status, userId, userName, userEmail, createdAt, updatedAt]
+    ComplaintSummary:
+      type: object
+      properties:
+        total:
+          type: number
+        submitted:
+          type: number
+        inProgress:
+          type: number
+        resolved:
+          type: number
+        rejected:
+          type: number
+      required: [total, submitted, inProgress, resolved, rejected]
