@@ -35,6 +35,14 @@ const complaintSchema = z.object({
   category: z.string().min(2, "Please select a category"),
   location: z.string().min(2, "Location must be at least 2 characters"),
   description: z.string().min(10, "Description must be at least 10 characters"),
+  latitude: z.coerce
+    .number()
+    .min(-90, "Latitude must be between -90 and 90")
+    .max(90, "Latitude must be between -90 and 90"),
+  longitude: z.coerce
+    .number()
+    .min(-180, "Longitude must be between -180 and 180")
+    .max(180, "Longitude must be between -180 and 180"),
 });
 
 type ComplaintFormValues = z.infer<typeof complaintSchema>;
@@ -65,6 +73,8 @@ export default function Dashboard() {
       category: "",
       location: "",
       description: "",
+      latitude: 40.7128,
+      longitude: -74.006,
     },
   });
 
@@ -173,6 +183,44 @@ export default function Dashboard() {
                     )}
                   />
                 </div>
+
+                {/* For this beginner version, users type coordinates manually.
+                    Later this can be upgraded to a clickable map or browser geolocation. */}
+                <div className="rounded-lg border bg-muted/30 p-4">
+                  <p className="mb-3 text-sm font-medium">Map Coordinates</p>
+                  <p className="mb-4 text-xs text-muted-foreground">
+                    Enter the latitude and longitude for the complaint location. Example for New York City: 40.7128, -74.0060.
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="latitude"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Latitude</FormLabel>
+                          <FormControl>
+                            <Input type="number" step="any" placeholder="40.7128" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="longitude"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Longitude</FormLabel>
+                          <FormControl>
+                            <Input type="number" step="any" placeholder="-74.0060" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
                 
                 <FormField
                   control={form.control}
@@ -250,6 +298,11 @@ export default function Dashboard() {
                     <MapPin className="h-4 w-4 mt-0.5 shrink-0" />
                     <span className="line-clamp-2">{complaint.location}</span>
                   </div>
+                  {typeof complaint.latitude === "number" && typeof complaint.longitude === "number" && (
+                    <div className="text-xs text-muted-foreground">
+                      Coordinates: {complaint.latitude.toFixed(4)}, {complaint.longitude.toFixed(4)}
+                    </div>
+                  )}
                   <div className="mt-4 pt-4 border-t border-dashed">
                     <p className="line-clamp-3 text-foreground/80">{complaint.description}</p>
                   </div>

@@ -14,6 +14,8 @@ export interface Complaint {
   location: string;
   description: string;
   status: ComplaintStatus;
+  latitude?: number;
+  longitude?: number;
   userId: string;
   userName: string;
   userEmail: string;

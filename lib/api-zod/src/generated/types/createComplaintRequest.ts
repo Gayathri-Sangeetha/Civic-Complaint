@@ -15,4 +15,14 @@ export interface CreateComplaintRequest {
   location: string;
   /** @minLength 10 */
   description: string;
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  latitude: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  longitude: number;
 }

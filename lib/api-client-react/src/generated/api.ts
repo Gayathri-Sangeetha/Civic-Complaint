@@ -604,6 +604,81 @@ export function useListMyComplaints<
 }
 
 /**
+ * @summary View all mapped complaints
+ */
+export const getListMapComplaintsUrl = () => {
+  return `/api/complaints/map`;
+};
+
+export const listMapComplaints = async (
+  options?: RequestInit,
+): Promise<Complaint[]> => {
+  return customFetch<Complaint[]>(getListMapComplaintsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListMapComplaintsQueryKey = () => {
+  return [`/api/complaints/map`] as const;
+};
+
+export const getListMapComplaintsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMapComplaints>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listMapComplaints>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMapComplaintsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMapComplaints>>
+  > = ({ signal }) => listMapComplaints({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMapComplaints>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListMapComplaintsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMapComplaints>>
+>;
+export type ListMapComplaintsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary View all mapped complaints
+ */
+
+export function useListMapComplaints<
+  TData = Awaited<ReturnType<typeof listMapComplaints>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listMapComplaints>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListMapComplaintsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Admin view of all complaints
  */
 export const getListAllComplaintsUrl = () => {

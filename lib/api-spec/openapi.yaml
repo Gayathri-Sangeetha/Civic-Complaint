@@ -120,6 +120,20 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Complaint"
+  /complaints/map:
+    get:
+      operationId: listMapComplaints
+      tags: [complaints]
+      summary: View all mapped complaints
+      responses:
+        "200":
+          description: Complaints for map display
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Complaint"
   /admin/complaints:
     get:
       operationId: listAllComplaints
@@ -259,7 +273,15 @@ components:
         description:
           type: string
           minLength: 10
-      required: [title, category, location, description]
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+      required: [title, category, location, description, latitude, longitude]
     UpdateComplaintStatusRequest:
       type: object
       properties:
@@ -281,6 +303,10 @@ components:
           type: string
         status:
           $ref: "#/components/schemas/ComplaintStatus"
+        latitude:
+          type: number
+        longitude:
+          type: number
         userId:
           type: string
         userName:

@@ -3,6 +3,7 @@ import {
   CreateComplaintBody,
   GetComplaintSummaryResponse,
   ListAllComplaintsResponse,
+  ListMapComplaintsResponse,
   ListMyComplaintsResponse,
   UpdateComplaintStatusBody,
   UpdateComplaintStatusParams,
@@ -30,6 +31,8 @@ function toApiComplaint(complaint: ComplaintDocument) {
     location: complaint.location,
     description: complaint.description,
     status: complaint.status,
+    latitude: complaint.latitude,
+    longitude: complaint.longitude,
     userId: complaint.userId.toString(),
     userName: complaint.userName,
     userEmail: complaint.userEmail,
@@ -81,6 +84,20 @@ router.get(
     }
   },
 );
+
+router.get("/complaints/map", requireAuth, async (_req, res, next) => {
+  try {
+    await connectToMongoDB();
+    const complaints = (await ComplaintModel.find().sort({
+      createdAt: -1,
+    })) as ComplaintDocument[];
+
+    // The map page needs every complaint that has coordinates so it can place markers.
+    res.json(ListMapComplaintsResponse.parse(complaints.map(toApiComplaint)));
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.get(
   "/admin/complaints",

@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import { MapPin, User as UserIcon, LogOut } from "lucide-react";
+import { Map, MapPin, User as UserIcon, LogOut } from "lucide-react";
 
 export function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -27,6 +27,15 @@ export function Layout({ children }: { children: ReactNode }) {
                   }`}
                 >
                   {user.role === "admin" ? "Admin Panel" : "My Dashboard"}
+                </Link>
+                <Link
+                  href="/map"
+                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                    location === "/map" ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  <span className="hidden sm:inline">Map View</span>
+                  <Map className="h-4 w-4 sm:hidden" />
                 </Link>
                 <div className="flex items-center gap-2 pl-4 border-l">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground hidden sm:flex">

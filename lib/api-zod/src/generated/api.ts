@@ -81,11 +81,25 @@ export const createComplaintBodyLocationMin = 2;
 
 export const createComplaintBodyDescriptionMin = 10;
 
+export const createComplaintBodyLatitudeMin = -90;
+export const createComplaintBodyLatitudeMax = 90;
+
+export const createComplaintBodyLongitudeMin = -180;
+export const createComplaintBodyLongitudeMax = 180;
+
 export const CreateComplaintBody = zod.object({
   title: zod.string().min(createComplaintBodyTitleMin),
   category: zod.string().min(createComplaintBodyCategoryMin),
   location: zod.string().min(createComplaintBodyLocationMin),
   description: zod.string().min(createComplaintBodyDescriptionMin),
+  latitude: zod
+    .number()
+    .min(createComplaintBodyLatitudeMin)
+    .max(createComplaintBodyLatitudeMax),
+  longitude: zod
+    .number()
+    .min(createComplaintBodyLongitudeMin)
+    .max(createComplaintBodyLongitudeMax),
 });
 
 /**
@@ -98,6 +112,8 @@ export const ListMyComplaintsResponseItem = zod.object({
   location: zod.string(),
   description: zod.string(),
   status: zod.enum(["Submitted", "In Progress", "Resolved", "Rejected"]),
+  latitude: zod.number().optional(),
+  longitude: zod.number().optional(),
   userId: zod.string(),
   userName: zod.string(),
   userEmail: zod.string(),
@@ -105,6 +121,28 @@ export const ListMyComplaintsResponseItem = zod.object({
   updatedAt: zod.string(),
 });
 export const ListMyComplaintsResponse = zod.array(ListMyComplaintsResponseItem);
+
+/**
+ * @summary View all mapped complaints
+ */
+export const ListMapComplaintsResponseItem = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  category: zod.string(),
+  location: zod.string(),
+  description: zod.string(),
+  status: zod.enum(["Submitted", "In Progress", "Resolved", "Rejected"]),
+  latitude: zod.number().optional(),
+  longitude: zod.number().optional(),
+  userId: zod.string(),
+  userName: zod.string(),
+  userEmail: zod.string(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListMapComplaintsResponse = zod.array(
+  ListMapComplaintsResponseItem,
+);
 
 /**
  * @summary Admin view of all complaints
@@ -116,6 +154,8 @@ export const ListAllComplaintsResponseItem = zod.object({
   location: zod.string(),
   description: zod.string(),
   status: zod.enum(["Submitted", "In Progress", "Resolved", "Rejected"]),
+  latitude: zod.number().optional(),
+  longitude: zod.number().optional(),
   userId: zod.string(),
   userName: zod.string(),
   userEmail: zod.string(),
@@ -144,6 +184,8 @@ export const UpdateComplaintStatusResponse = zod.object({
   location: zod.string(),
   description: zod.string(),
   status: zod.enum(["Submitted", "In Progress", "Resolved", "Rejected"]),
+  latitude: zod.number().optional(),
+  longitude: zod.number().optional(),
   userId: zod.string(),
   userName: zod.string(),
   userEmail: zod.string(),

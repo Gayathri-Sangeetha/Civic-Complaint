@@ -6,6 +6,8 @@ const complaintSchema = new Schema(
     category: { type: String, required: true, trim: true },
     location: { type: String, required: true, trim: true },
     description: { type: String, required: true, trim: true },
+    latitude: { type: Number, required: false, min: -90, max: 90 },
+    longitude: { type: Number, required: false, min: -180, max: 180 },
     status: {
       type: String,
       enum: ["Submitted", "In Progress", "Resolved", "Rejected"],

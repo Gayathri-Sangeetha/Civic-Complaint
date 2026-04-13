@@ -11,6 +11,7 @@ import Login from "@/pages/login";
 import Signup from "@/pages/signup";
 import Dashboard from "@/pages/dashboard";
 import Admin from "@/pages/admin";
+import MapView from "@/pages/map-view";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -31,6 +32,11 @@ function Router() {
       <Route path="/admin">
         <Layout>
           <Admin />
+        </Layout>
+      </Route>
+      <Route path="/map">
+        <Layout>
+          <MapView />
         </Layout>
       </Route>
       

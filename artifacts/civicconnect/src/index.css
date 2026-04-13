@@ -129,3 +129,21 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+.civic-marker {
+  align-items: center;
+  background: hsl(var(--primary));
+  border: 3px solid white;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgb(15 23 42 / 25%);
+  display: flex;
+  justify-content: center;
+}
+
+.civic-marker span {
+  background: white;
+  border-radius: 999px;
+  display: block;
+  height: 8px;
+  width: 8px;
+}
