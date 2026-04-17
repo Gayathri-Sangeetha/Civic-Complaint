@@ -103,6 +103,43 @@ export const CreateComplaintBody = zod.object({
 });
 
 /**
+ * @summary Check whether a similar complaint may already exist
+ */
+export const checkDuplicateComplaintBodyTitleMin = 3;
+
+export const checkDuplicateComplaintBodyCategoryMin = 2;
+
+export const checkDuplicateComplaintBodyLocationMin = 2;
+
+export const checkDuplicateComplaintBodyDescriptionMin = 10;
+
+export const checkDuplicateComplaintBodyLatitudeMin = -90;
+export const checkDuplicateComplaintBodyLatitudeMax = 90;
+
+export const checkDuplicateComplaintBodyLongitudeMin = -180;
+export const checkDuplicateComplaintBodyLongitudeMax = 180;
+
+export const CheckDuplicateComplaintBody = zod.object({
+  title: zod.string().min(checkDuplicateComplaintBodyTitleMin),
+  category: zod.string().min(checkDuplicateComplaintBodyCategoryMin),
+  location: zod.string().min(checkDuplicateComplaintBodyLocationMin),
+  description: zod.string().min(checkDuplicateComplaintBodyDescriptionMin),
+  latitude: zod
+    .number()
+    .min(checkDuplicateComplaintBodyLatitudeMin)
+    .max(checkDuplicateComplaintBodyLatitudeMax),
+  longitude: zod
+    .number()
+    .min(checkDuplicateComplaintBodyLongitudeMin)
+    .max(checkDuplicateComplaintBodyLongitudeMax),
+});
+
+export const CheckDuplicateComplaintResponse = zod.object({
+  hasDuplicate: zod.boolean(),
+  message: zod.string(),
+});
+
+/**
  * @summary View complaints created by current user
  */
 export const ListMyComplaintsResponseItem = zod.object({

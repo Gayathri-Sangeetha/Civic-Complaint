@@ -13,6 +13,7 @@ export * from "./complaintStatus";
 export * from "./complaintSummary";
 export * from "./createComplaintRequest";
 export * from "./currentUserResponse";
+export * from "./duplicateComplaintCheck";
 export * from "./healthStatus";
 export * from "./loginRequest";
 export * from "./messageResponse";

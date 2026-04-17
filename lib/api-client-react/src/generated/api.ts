@@ -22,6 +22,7 @@ import type {
   ComplaintSummary,
   CreateComplaintRequest,
   CurrentUserResponse,
+  DuplicateComplaintCheck,
   HealthStatus,
   LoginRequest,
   MessageResponse,
@@ -526,6 +527,93 @@ export const useCreateComplaint = <
   TContext
 > => {
   return useMutation(getCreateComplaintMutationOptions(options));
+};
+
+/**
+ * @summary Check whether a similar complaint may already exist
+ */
+export const getCheckDuplicateComplaintUrl = () => {
+  return `/api/complaints/check-duplicate`;
+};
+
+export const checkDuplicateComplaint = async (
+  createComplaintRequest: CreateComplaintRequest,
+  options?: RequestInit,
+): Promise<DuplicateComplaintCheck> => {
+  return customFetch<DuplicateComplaintCheck>(getCheckDuplicateComplaintUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createComplaintRequest),
+  });
+};
+
+export const getCheckDuplicateComplaintMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkDuplicateComplaint>>,
+    TError,
+    { data: BodyType<CreateComplaintRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkDuplicateComplaint>>,
+  TError,
+  { data: BodyType<CreateComplaintRequest> },
+  TContext
+> => {
+  const mutationKey = ["checkDuplicateComplaint"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkDuplicateComplaint>>,
+    { data: BodyType<CreateComplaintRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return checkDuplicateComplaint(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CheckDuplicateComplaintMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkDuplicateComplaint>>
+>;
+export type CheckDuplicateComplaintMutationBody =
+  BodyType<CreateComplaintRequest>;
+export type CheckDuplicateComplaintMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Check whether a similar complaint may already exist
+ */
+export const useCheckDuplicateComplaint = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkDuplicateComplaint>>,
+    TError,
+    { data: BodyType<CreateComplaintRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof checkDuplicateComplaint>>,
+  TError,
+  { data: BodyType<CreateComplaintRequest> },
+  TContext
+> => {
+  return useMutation(getCheckDuplicateComplaintMutationOptions(options));
 };
 
 /**

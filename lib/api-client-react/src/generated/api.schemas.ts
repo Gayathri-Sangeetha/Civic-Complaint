@@ -95,6 +95,11 @@ export interface UpdateComplaintStatusRequest {
   status: ComplaintStatus;
 }
 
+export interface DuplicateComplaintCheck {
+  hasDuplicate: boolean;
+  message: string;
+}
+
 export interface Complaint {
   id: string;
   title: string;

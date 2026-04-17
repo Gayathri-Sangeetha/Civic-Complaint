@@ -106,6 +106,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Complaint"
+  /complaints/check-duplicate:
+    post:
+      operationId: checkDuplicateComplaint
+      tags: [complaints]
+      summary: Check whether a similar complaint may already exist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateComplaintRequest"
+      responses:
+        "200":
+          description: Duplicate check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplicateComplaintCheck"
   /complaints/mine:
     get:
       operationId: listMyComplaints
@@ -291,6 +309,14 @@ components:
         status:
           $ref: "#/components/schemas/ComplaintStatus"
       required: [status]
+    DuplicateComplaintCheck:
+      type: object
+      properties:
+        hasDuplicate:
+          type: boolean
+        message:
+          type: string
+      required: [hasDuplicate, message]
     Complaint:
       type: object
       properties:

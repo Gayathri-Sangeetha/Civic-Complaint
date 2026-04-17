@@ -1,5 +1,7 @@
 import { Router, type IRouter } from "express";
 import {
+  CheckDuplicateComplaintBody,
+  CheckDuplicateComplaintResponse,
   CreateComplaintBody,
   GetComplaintSummaryResponse,
   ListAllComplaintsResponse,
@@ -34,6 +36,31 @@ function getPriorityFromDescription(description: string) {
   return "Medium";
 }
 
+function normalizeForDuplicateCheck(value: string) {
+  return value.trim().toLowerCase();
+}
+
+function isSimilarText(firstValue: string, secondValue: string) {
+  const first = normalizeForDuplicateCheck(firstValue);
+  const second = normalizeForDuplicateCheck(secondValue);
+
+  if (!first || !second) {
+    return false;
+  }
+
+  // Simple beginner-friendly comparison: similar means one text contains the other.
+  return first.includes(second) || second.includes(first);
+}
+
+function mightBeDuplicate(complaint: ComplaintDocument, newComplaint: { category: string; title: string; location: string }) {
+  const sameCategory =
+    normalizeForDuplicateCheck(complaint.category) === normalizeForDuplicateCheck(newComplaint.category);
+  const similarTitle = isSimilarText(complaint.title, newComplaint.title);
+  const similarLocation = isSimilarText(complaint.location, newComplaint.location);
+
+  return sameCategory && (similarTitle || similarLocation);
+}
+
 // MongoDB documents include extra fields, so this function shapes them for the frontend.
 function toApiComplaint(complaint: ComplaintDocument) {
   return {
@@ -53,6 +80,29 @@ function toApiComplaint(complaint: ComplaintDocument) {
     updatedAt: complaint.updatedAt.toISOString(),
   };
 }
+
+router.post(
+  "/complaints/check-duplicate",
+  requireAuth,
+  async (req: AuthenticatedRequest, res, next) => {
+    try {
+      await connectToMongoDB();
+      const body = CheckDuplicateComplaintBody.parse(req.body);
+      const complaints = (await ComplaintModel.find()) as ComplaintDocument[];
+
+      const hasDuplicate = complaints.some((complaint) => mightBeDuplicate(complaint, body));
+
+      res.json(
+        CheckDuplicateComplaintResponse.parse({
+          hasDuplicate,
+          message: hasDuplicate ? "This issue may already be reported" : "No duplicate found",
+        }),
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.post("/complaints", requireAuth, async (req: AuthenticatedRequest, res, next) => {
   try {

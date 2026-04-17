@@ -48,11 +48,12 @@ CivicConnect is a beginner-friendly full stack complaint mapping and resolution 
 - Admin update complaint status
 - Simple complaint status summary
 - Automatic complaint priority: descriptions containing words like urgent, danger, or accident are marked High; other complaints default to Medium
+- Duplicate complaint detection: before saving, the form checks for existing complaints with the same category and a similar title or location; users can still submit after confirming
 
 ### Backend structure
 
 - `artifacts/api-server/src/routes/auth.ts` — signup, login, logout, current user
-- `artifacts/api-server/src/routes/complaints.ts` — complaint creation, user list, map list, admin list, status update, summary, and priority assignment
+- `artifacts/api-server/src/routes/complaints.ts` — complaint creation, duplicate checking, user list, map list, admin list, status update, summary, and priority assignment
 - `artifacts/api-server/src/models/User.ts` — Mongoose user model
 - `artifacts/api-server/src/models/Complaint.ts` — Mongoose complaint model with status, priority, and optional coordinates
 - `artifacts/api-server/src/lib/mongodb.ts` — MongoDB connection helper

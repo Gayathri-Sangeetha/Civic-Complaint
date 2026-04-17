@@ -8,9 +8,11 @@ import { PlusCircle, Loader2, FileText, MapPin, Tag } from "lucide-react";
 import { format } from "date-fns";
 
 import { 
+  useCheckDuplicateComplaint,
   useCreateComplaint, 
   useListMyComplaints, 
   getListMyComplaintsQueryKey,
+  getListMapComplaintsQueryKey,
   ComplaintPriority,
   ComplaintStatus
 } from "@workspace/api-client-react";
@@ -63,6 +65,7 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 export default function Dashboard() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -93,7 +96,9 @@ export default function Dashboard() {
           description: "Your report has been sent to the city.",
         });
         queryClient.invalidateQueries({ queryKey: getListMyComplaintsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getListMapComplaintsQueryKey() });
         setIsDialogOpen(false);
+        setDuplicateWarning("");
         form.reset();
       },
       onError: (error: any) => {
@@ -106,8 +111,47 @@ export default function Dashboard() {
     },
   });
 
+  const duplicateMutation = useCheckDuplicateComplaint({
+    mutation: {
+      onError: (error: any) => {
+        toast({
+          title: "Duplicate check failed",
+          description: error.message || "Could not check for duplicate complaints. Please try again.",
+          variant: "destructive",
+        });
+      },
+    },
+  });
+
   const onSubmit = (data: ComplaintFormValues) => {
-    createMutation.mutate({ data });
+    // If a warning is already visible, this submit means the user chose to continue anyway.
+    if (duplicateWarning) {
+      createMutation.mutate({ data });
+      return;
+    }
+
+    duplicateMutation.mutate(
+      { data },
+      {
+        onSuccess: (result) => {
+          if (result.hasDuplicate) {
+            setDuplicateWarning(result.message);
+            return;
+          }
+
+          createMutation.mutate({ data });
+        },
+      },
+    );
+  };
+
+  const handleDialogOpenChange = (open: boolean) => {
+    setIsDialogOpen(open);
+    setDuplicateWarning("");
+  };
+
+  const clearDuplicateWarning = () => {
+    setDuplicateWarning("");
   };
 
   return (
@@ -118,7 +162,7 @@ export default function Dashboard() {
           <p className="text-muted-foreground mt-1">Track the status of issues you've reported</p>
         </div>
         
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
           <DialogTrigger asChild>
             <Button className="gap-2">
               <PlusCircle className="h-4 w-4" />
@@ -142,7 +186,14 @@ export default function Dashboard() {
                     <FormItem>
                       <FormLabel>Short Title</FormLabel>
                       <FormControl>
-                        <Input placeholder="E.g., Large pothole on Main St" {...field} />
+                        <Input
+                          placeholder="E.g., Large pothole on Main St"
+                          {...field}
+                          onChange={(event) => {
+                            clearDuplicateWarning();
+                            field.onChange(event);
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -156,7 +207,13 @@ export default function Dashboard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Category</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select
+                          onValueChange={(value) => {
+                            clearDuplicateWarning();
+                            field.onChange(value);
+                          }}
+                          defaultValue={field.value}
+                        >
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select type" />
@@ -183,7 +240,14 @@ export default function Dashboard() {
                       <FormItem>
                         <FormLabel>Location</FormLabel>
                         <FormControl>
-                          <Input placeholder="123 Oak Ave intersection" {...field} />
+                          <Input
+                            placeholder="123 Oak Ave intersection"
+                            {...field}
+                            onChange={(event) => {
+                              clearDuplicateWarning();
+                              field.onChange(event);
+                            }}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -246,13 +310,28 @@ export default function Dashboard() {
                     </FormItem>
                   )}
                 />
+
+                {duplicateWarning && (
+                  <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                    <p className="font-semibold">{duplicateWarning}</p>
+                    <p className="mt-1">
+                      Review the details above. If this is still a new report, click Submit Report again to continue.
+                    </p>
+                  </div>
+                )}
                 
                 <div className="flex justify-end pt-4">
                   <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="mr-2">
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={createMutation.isPending}>
-                    {createMutation.isPending ? "Submitting..." : "Submit Report"}
+                  <Button type="submit" disabled={createMutation.isPending || duplicateMutation.isPending}>
+                    {createMutation.isPending
+                      ? "Submitting..."
+                      : duplicateMutation.isPending
+                        ? "Checking..."
+                        : duplicateWarning
+                          ? "Submit Anyway"
+                          : "Submit Report"}
                   </Button>
                 </div>
               </form>
