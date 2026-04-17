@@ -5,6 +5,7 @@
  * CivicConnect API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ComplaintPriority } from "./complaintPriority";
 import type { ComplaintStatus } from "./complaintStatus";
 
 export interface Complaint {
@@ -14,6 +15,7 @@ export interface Complaint {
   location: string;
   description: string;
   status: ComplaintStatus;
+  priority: ComplaintPriority;
   latitude?: number;
   longitude?: number;
   userId: string;

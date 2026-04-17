@@ -22,6 +22,18 @@ import {
 
 const router: IRouter = Router();
 
+function getPriorityFromDescription(description: string) {
+  const urgentWords = ["urgent", "danger", "accident"];
+  const lowerDescription = description.toLowerCase();
+
+  // Beginner-friendly rule: any urgent word makes the complaint High priority.
+  if (urgentWords.some((word) => lowerDescription.includes(word))) {
+    return "High";
+  }
+
+  return "Medium";
+}
+
 // MongoDB documents include extra fields, so this function shapes them for the frontend.
 function toApiComplaint(complaint: ComplaintDocument) {
   return {
@@ -31,6 +43,7 @@ function toApiComplaint(complaint: ComplaintDocument) {
     location: complaint.location,
     description: complaint.description,
     status: complaint.status,
+    priority: complaint.priority || "Medium",
     latitude: complaint.latitude,
     longitude: complaint.longitude,
     userId: complaint.userId.toString(),
@@ -56,6 +69,7 @@ router.post("/complaints", requireAuth, async (req: AuthenticatedRequest, res, n
     const complaint = (await ComplaintModel.create({
       ...body,
       status: "Submitted",
+      priority: getPriorityFromDescription(body.description),
       userId: user._id,
       userName: user.name,
       userEmail: user.email,

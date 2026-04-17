@@ -11,6 +11,7 @@ import {
   useCreateComplaint, 
   useListMyComplaints, 
   getListMyComplaintsQueryKey,
+  ComplaintPriority,
   ComplaintStatus
 } from "@workspace/api-client-react";
 
@@ -52,6 +53,12 @@ const STATUS_COLORS: Record<string, string> = {
   [ComplaintStatus.In_Progress]: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 hover:bg-amber-100",
   [ComplaintStatus.Resolved]: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 hover:bg-emerald-100",
   [ComplaintStatus.Rejected]: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-100",
+};
+
+const PRIORITY_COLORS: Record<string, string> = {
+  [ComplaintPriority.Low]: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 hover:bg-emerald-100",
+  [ComplaintPriority.Medium]: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 hover:bg-purple-100",
+  [ComplaintPriority.High]: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 hover:bg-red-100",
 };
 
 export default function Dashboard() {
@@ -277,9 +284,14 @@ export default function Dashboard() {
             <Card key={complaint.id} className="overflow-hidden flex flex-col transition-all hover:shadow-md">
               <CardHeader className="pb-3 border-b bg-muted/10">
                 <div className="flex justify-between items-start gap-2">
-                  <Badge variant="secondary" className={STATUS_COLORS[complaint.status] || ""}>
-                    {complaint.status.replace("_", " ")}
-                  </Badge>
+                  <div className="flex flex-wrap gap-2">
+                    <Badge variant="secondary" className={STATUS_COLORS[complaint.status] || ""}>
+                      {complaint.status.replace("_", " ")}
+                    </Badge>
+                    <Badge variant="secondary" className={PRIORITY_COLORS[complaint.priority] || ""}>
+                      {complaint.priority} Priority
+                    </Badge>
+                  </div>
                   <span className="text-xs text-muted-foreground">
                     {format(new Date(complaint.createdAt), "MMM d, yyyy")}
                   </span>

@@ -41,18 +41,20 @@ CivicConnect is a beginner-friendly full stack complaint mapping and resolution 
 
 - Landing page
 - User signup and login
-- Create complaint form
+- Create complaint form with manual latitude and longitude coordinate inputs
 - View my complaints
+- Map View with Leaflet markers for complaints that have coordinates
 - Admin view of all complaints
 - Admin update complaint status
 - Simple complaint status summary
+- Automatic complaint priority: descriptions containing words like urgent, danger, or accident are marked High; other complaints default to Medium
 
 ### Backend structure
 
 - `artifacts/api-server/src/routes/auth.ts` — signup, login, logout, current user
-- `artifacts/api-server/src/routes/complaints.ts` — complaint creation, user list, admin list, status update, summary
+- `artifacts/api-server/src/routes/complaints.ts` — complaint creation, user list, map list, admin list, status update, summary, and priority assignment
 - `artifacts/api-server/src/models/User.ts` — Mongoose user model
-- `artifacts/api-server/src/models/Complaint.ts` — Mongoose complaint model
+- `artifacts/api-server/src/models/Complaint.ts` — Mongoose complaint model with status, priority, and optional coordinates
 - `artifacts/api-server/src/lib/mongodb.ts` — MongoDB connection helper
 - `artifacts/api-server/src/lib/password.ts` — beginner-friendly password hashing helper using Node crypto
 - `artifacts/api-server/src/middlewares/auth.ts` — login and admin route protection

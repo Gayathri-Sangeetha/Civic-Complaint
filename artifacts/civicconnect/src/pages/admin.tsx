@@ -22,6 +22,7 @@ import {
   useUpdateComplaintStatus,
   useGetComplaintSummary,
   getGetComplaintSummaryQueryKey,
+  ComplaintPriority,
   ComplaintStatus
 } from "@workspace/api-client-react";
 
@@ -49,6 +50,12 @@ const STATUS_COLORS: Record<string, string> = {
   [ComplaintStatus.In_Progress]: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 hover:bg-amber-100",
   [ComplaintStatus.Resolved]: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 hover:bg-emerald-100",
   [ComplaintStatus.Rejected]: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-100",
+};
+
+const PRIORITY_COLORS: Record<string, string> = {
+  [ComplaintPriority.Low]: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 hover:bg-emerald-100",
+  [ComplaintPriority.Medium]: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 hover:bg-purple-100",
+  [ComplaintPriority.High]: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 hover:bg-red-100",
 };
 
 export default function Admin() {
@@ -236,6 +243,9 @@ export default function Admin() {
                       <Badge variant="secondary" className={STATUS_COLORS[complaint.status] || ""}>
                         {complaint.status.replace("_", " ")}
                       </Badge>
+                      <Badge variant="secondary" className={PRIORITY_COLORS[complaint.priority] || ""}>
+                        {complaint.priority} Priority
+                      </Badge>
                     </div>
                     <div className="flex flex-wrap items-center text-sm text-muted-foreground gap-x-4 gap-y-2 pt-1">
                       <div className="flex items-center gap-1.5">
@@ -290,9 +300,14 @@ export default function Admin() {
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
               <div className="flex items-center justify-between mt-2 mb-1">
-                <Badge className={STATUS_COLORS[selectedComplaint.status] || ""} variant="secondary">
-                  {selectedComplaint.status.replace("_", " ")}
-                </Badge>
+                <div className="flex flex-wrap gap-2">
+                  <Badge className={STATUS_COLORS[selectedComplaint.status] || ""} variant="secondary">
+                    {selectedComplaint.status.replace("_", " ")}
+                  </Badge>
+                  <Badge className={PRIORITY_COLORS[selectedComplaint.priority] || ""} variant="secondary">
+                    {selectedComplaint.priority} Priority
+                  </Badge>
+                </div>
                 <span className="text-sm text-muted-foreground">
                   Reported {format(new Date(selectedComplaint.createdAt), "MMMM d, yyyy 'at' h:mm a")}
                 </span>

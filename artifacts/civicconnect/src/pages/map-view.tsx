@@ -3,6 +3,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import {
+  ComplaintPriority,
   ComplaintStatus,
   getListMapComplaintsQueryKey,
   useListMapComplaints,
@@ -17,6 +18,12 @@ const STATUS_COLORS: Record<string, string> = {
   [ComplaintStatus.In_Progress]: "bg-amber-100 text-amber-800",
   [ComplaintStatus.Resolved]: "bg-emerald-100 text-emerald-800",
   [ComplaintStatus.Rejected]: "bg-slate-100 text-slate-800",
+};
+
+const PRIORITY_COLORS: Record<string, string> = {
+  [ComplaintPriority.Low]: "bg-emerald-100 text-emerald-800",
+  [ComplaintPriority.Medium]: "bg-purple-100 text-purple-800",
+  [ComplaintPriority.High]: "bg-red-100 text-red-800",
 };
 
 // Leaflet's default marker image files can be tricky in Vite apps.
@@ -103,6 +110,9 @@ export default function MapView() {
                       </p>
                       <Badge className={STATUS_COLORS[complaint.status] || ""}>
                         {complaint.status}
+                      </Badge>
+                      <Badge className={PRIORITY_COLORS[complaint.priority] || ""}>
+                        {complaint.priority} Priority
                       </Badge>
                     </div>
                   </Popup>

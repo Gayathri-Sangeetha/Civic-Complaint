@@ -26,6 +26,15 @@ export const ComplaintStatus = {
   Rejected: "Rejected",
 } as const;
 
+export type ComplaintPriority =
+  (typeof ComplaintPriority)[keyof typeof ComplaintPriority];
+
+export const ComplaintPriority = {
+  Low: "Low",
+  Medium: "Medium",
+  High: "High",
+} as const;
+
 export interface User {
   id: string;
   name: string;
@@ -93,6 +102,7 @@ export interface Complaint {
   location: string;
   description: string;
   status: ComplaintStatus;
+  priority: ComplaintPriority;
   latitude?: number;
   longitude?: number;
   userId: string;

@@ -13,6 +13,11 @@ const complaintSchema = new Schema(
       enum: ["Submitted", "In Progress", "Resolved", "Rejected"],
       default: "Submitted",
     },
+    priority: {
+      type: String,
+      enum: ["Low", "Medium", "High"],
+      default: "Medium",
+    },
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     userName: { type: String, required: true },
     userEmail: { type: String, required: true },

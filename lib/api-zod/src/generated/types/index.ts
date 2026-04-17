@@ -8,6 +8,7 @@
 
 export * from "./authResponse";
 export * from "./complaint";
+export * from "./complaintPriority";
 export * from "./complaintStatus";
 export * from "./complaintSummary";
 export * from "./createComplaintRequest";

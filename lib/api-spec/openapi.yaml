@@ -199,6 +199,9 @@ components:
     ComplaintStatus:
       type: string
       enum: [Submitted, In Progress, Resolved, Rejected]
+    ComplaintPriority:
+      type: string
+      enum: [Low, Medium, High]
     User:
       type: object
       properties:
@@ -303,6 +306,8 @@ components:
           type: string
         status:
           $ref: "#/components/schemas/ComplaintStatus"
+        priority:
+          $ref: "#/components/schemas/ComplaintPriority"
         latitude:
           type: number
         longitude:
@@ -317,7 +322,7 @@ components:
           type: string
         updatedAt:
           type: string
-      required: [id, title, category, location, description, status, userId, userName, userEmail, createdAt, updatedAt]
+      required: [id, title, category, location, description, status, priority, userId, userName, userEmail, createdAt, updatedAt]
     ComplaintSummary:
       type: object
       properties:
